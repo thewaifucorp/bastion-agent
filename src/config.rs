@@ -133,6 +133,31 @@ pub struct BastionConfig {
     /// `crate::presence` and `docs/en/presence.md`.
     #[serde(default)]
     pub presence: PresenceConfig,
+    /// Optional `[approvals]` table: capabilities the owner lets run without
+    /// asking. Absent: every capability that needs approval keeps asking.
+    /// See [`ApprovalsConfig`].
+    #[serde(default)]
+    pub approvals: ApprovalsConfig,
+}
+
+/// `[approvals]`. Capabilities that declare `needs_approval()` normally stop
+/// at the Core approval gate on every call. `auto_approve` names the ones the
+/// owner pre-approves: they dispatch without a pending row, still passing
+/// persona, egress and trust policy like any other call. Exact capability
+/// names only — no wildcard — so pre-approving one tool can never pull in a
+/// tool added later. Applied once, when the daemon composes its registry
+/// (`crate::approval_policy::apply_auto_approve`).
+///
+/// ```toml
+/// [approvals]
+/// auto_approve = ["browser", "web_search"]
+/// ```
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct ApprovalsConfig {
+    /// Capability names that run without asking. Empty (the default):
+    /// nothing is pre-approved.
+    #[serde(default)]
+    pub auto_approve: Vec<String>,
 }
 
 /// `[presence]` — see `docs/en/presence.md`. Every field has a default, so a

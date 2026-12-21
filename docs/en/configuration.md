@@ -240,6 +240,30 @@ overrides = "/etc/bastion/model-prices.json"   # same format as Langfuse's defau
   `…+override`), `<ns>.cost.billing` (`metered`, `subscription`, `local`) and
   `<ns>.owner`. The dollars on the span are the dollars charged to the budget.
 
+### Web search and pre-approved tools
+
+`browser` reads one page; `web_search` finds the pages. It sends one Google
+query through [SerpAPI](https://serpapi.com) and returns titles, links,
+snippets and dates, marked untrusted. Set `SERPAPI_API_KEY` in `.env`; without
+it the tool refuses the call. Both tools reach the web, so both stop at the
+approval gate on every call.
+
+`[approvals] auto_approve` lets named tools run without asking — for example
+a research run that would otherwise need one approval per page:
+
+```toml
+[approvals]
+auto_approve = ["browser", "web_search"]   # exact names; "*" is refused
+```
+
+Only exact names are accepted, so pre-approving one tool never pulls in one
+added later. The list is applied once at startup and logged
+(`approvals_auto_approve`); a name that matches nothing is logged as
+`approvals_auto_approve_missing`. Persona tool lists, egress tiers and the
+untrusted marking still apply. Leave tools that act for you — sending
+messages, channels, memory deletion, devices — out of the list: their
+approval is what stops a page you read from making the agent act.
+
 ## Core settings
 
 | Area | Setting | Purpose |
@@ -253,6 +277,7 @@ overrides = "/etc/bastion/model-prices.json"   # same format as Langfuse's defau
 | TUI | `tui.theme`, `tui.accent` | RGB preset or custom terminal accent. |
 | TUI | `tui.mascot`, `tui.animations`, `tui.game`, `tui.pet` | Companion display, progression, and optional pet pack. |
 | MCP | `mcp.tool_call_timeout_secs` | Tool-call timeout. |
+| Approvals | `approvals.auto_approve` | Tools that run without asking (see [Web search and pre-approved tools](#web-search-and-pre-approved-tools)). |
 
 The checked-in file is a useful starting point, but its values are deployment defaults—not universal advice. Review every enabled service before using it outside local development.
 
@@ -275,6 +300,7 @@ These names are read directly by the product paths shown below. They belong in `
 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | WhatsApp Cloud API channel. |
 | `DISCORD_BOT_TOKEN` | Discord channel. |
 | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` | Slack Socket Mode channel. |
+| `SERPAPI_API_KEY` | `web_search` (SerpAPI). Without it the tool refuses every call. |
 | `BASTION_OTEL_STDOUT` | Enables stdout OpenTelemetry exporting when set to `true`. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Enables OTLP/gRPC trace export. |
 

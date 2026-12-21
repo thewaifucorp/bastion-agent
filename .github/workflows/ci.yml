@@ -95,7 +95,9 @@ jobs:
   # The Bastionizer (no daemon): standard library only, so no install step. 3.9 is
   # the oldest Python the Bastionizer promises.
   bastionizer:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, whose setup-python has no 3.9
+    # build, and 3.9 is the oldest Python Bastionizer still supports.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ["3.9", "3.12"]

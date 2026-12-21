@@ -10,6 +10,12 @@ for how that differs from the library crates it depends on).
 
 ### Added
 
+- **`web_search`.** Finds the pages `browser` reads: one Google query through
+  SerpAPI, returning title, link, snippet and date, marked untrusted. Needs
+  `SERPAPI_API_KEY`; asks for approval like `browser`.
+- **`[approvals] auto_approve`.** Exact capability names that run without
+  asking, applied once at startup and logged. Wildcards are refused; empty by
+  default, so nothing changes on upgrade.
 - **`extras/model-bench`.** Runs one task through Bastion with several models
   (a fresh instance per run), writes a blind review sheet and scores it:
   verdicts and cost per model, including per-call tool costs.
