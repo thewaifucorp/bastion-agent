@@ -8,6 +8,12 @@ for how that differs from the library crates it depends on).
 
 ## [Unreleased]
 
+### Added
+
+- **`extras/model-bench`.** Runs one task through Bastion with several models
+  (a fresh instance per run), writes a blind review sheet and scores it:
+  verdicts and cost per model, including per-call tool costs.
+
 ## [0.5.1] — 2026-10-20
 
 Security fixes from the review of 0.5.0. Patch: nothing to change on upgrade.

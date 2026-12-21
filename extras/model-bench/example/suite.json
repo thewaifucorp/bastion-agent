@@ -1,0 +1,16 @@
+{
+  "bastion": "bastion",
+  "identity_file": "identity.md",
+  "task_file": "task.md",
+  "inputs_file": "inputs.jsonl",
+  "out_dir": "out",
+  "auto_approve": ["browser", "web_search"],
+  "tool_prices_usd": { "web_search": 0.015 },
+  "daily_budget_usd": 5,
+  "timeout_secs": 900,
+  "seed": 7,
+  "models": [
+    { "name": "sonnet", "model": "claude-sonnet-5-5", "env_from": { "ANTHROPIC_API_KEY": "ANTHROPIC_API_KEY" } },
+    { "name": "gemini", "model": "gemini-2.5-flash", "env_from": { "GEMINI_API_KEY": "GEMINI_API_KEY" } }
+  ]
+}
