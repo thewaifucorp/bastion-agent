@@ -225,7 +225,11 @@ mod tests {
         // that needs approval is denied, the pre-approved one runs.
         let mut r = registry();
         apply_auto_approve(&mut r, &["browser".into()]).unwrap();
-        let ctx = InvokeCtx::default();
+        let ctx = InvokeCtx {
+            owner: "alice".to_string(),
+            privacy_tier: None,
+            allowed_tools: None,
+        };
         let ran = r.invoke("browser", json!({}), &ctx).await.unwrap();
         assert_eq!(ran.data, json!({ "ran": "browser" }));
         assert!(!ran.trusted);

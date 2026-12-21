@@ -365,7 +365,11 @@ mod tests {
             Arc::new(bastion_types::NullSecretResolver),
             "http://127.0.0.1:9",
         );
-        let ctx = InvokeCtx::default();
+        let ctx = InvokeCtx {
+            owner: "alice".to_string(),
+            privacy_tier: None,
+            allowed_tools: None,
+        };
         let err = cap
             .invoke(json!({ "query": "x" }), &ctx)
             .await
