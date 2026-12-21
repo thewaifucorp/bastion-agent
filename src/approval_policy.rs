@@ -222,18 +222,23 @@ mod tests {
     #[tokio::test]
     async fn wrapped_capability_dispatches_without_a_gate() {
         // A bare registry has the fail-closed NullApprovalGate: a capability
-        // that needs approval is denied, the pre-approved one runs.
+        // that needs approval is denied, the pre-approved one runs. The tier
+        // must be set: an untagged context fails the egress check first.
         let mut r = registry();
         apply_auto_approve(&mut r, &["browser".into()]).unwrap();
         let ctx = InvokeCtx {
             owner: "alice".to_string(),
-            privacy_tier: None,
+            privacy_tier: Some(bastion_memory::PrivacyTier::CloudOk),
             allowed_tools: None,
         };
         let ran = r.invoke("browser", json!({}), &ctx).await.unwrap();
         assert_eq!(ran.data, json!({ "ran": "browser" }));
         assert!(!ran.trusted);
-        assert!(r.invoke("send_message", json!({}), &ctx).await.is_err());
+        let denied = r.invoke("send_message", json!({}), &ctx).await.unwrap_err();
+        assert!(
+            !denied.to_string().contains("egress"),
+            "denied by the approval gate, not egress: {denied}"
+        );
     }
 
     #[test]
