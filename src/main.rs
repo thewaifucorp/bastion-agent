@@ -1236,6 +1236,13 @@ async fn async_main() -> anyhow::Result<()> {
         .register(Arc::new(bastion::adaptive::BrowserCapability::http(
             std::env::temp_dir().join("bastion-browser"),
         )))?;
+    // `web_search`: finds the pages `browser` reads (SerpAPI, key resolved at
+    // call time as SERPAPI_API_KEY). Gated like `browser`; results untrusted.
+    agent
+        .capability_registry
+        .register(Arc::new(bastion::adaptive::WebSearchCapability::new(
+            Arc::new(bastion::secret::default_secret_resolver()),
+        )))?;
     // Gate 1 follow-up: pairs with `SkillCatalogProvider`
     // (`agent::default_context_providers`) — the provider tells the agent
     // which skills exist, this capability is what actually lets it read
@@ -1262,6 +1269,19 @@ async fn async_main() -> anyhow::Result<()> {
                 tracing::warn!(event = "devices_remote_cap_skipped", name = %name, error = %e);
             }
         }
+    }
+    // `[approvals] auto_approve`: after every capability above is registered,
+    // re-register the owner's pre-approved ones so they skip the approval gate
+    // (exact names only; everything else keeps asking).
+    let auto_approve = bastion::approval_policy::apply_auto_approve(
+        &mut agent.capability_registry,
+        &cfg.approvals.auto_approve,
+    )?;
+    if !auto_approve.applied.is_empty() {
+        tracing::warn!(event = "approvals_auto_approve", capabilities = ?auto_approve.applied);
+    }
+    if !auto_approve.missing.is_empty() {
+        tracing::warn!(event = "approvals_auto_approve_missing", capabilities = ?auto_approve.missing);
     }
 
     // Build the

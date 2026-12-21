@@ -208,6 +208,31 @@ overrides = "/etc/bastion/model-prices.json"   # mesmo formato do default-model-
   `…+override`), `<ns>.cost.billing` (`metered`, `subscription`, `local`) e
   `<ns>.owner`. Os dólares do span são os mesmos cobrados do orçamento.
 
+### Busca na web e ferramentas pré-aprovadas
+
+O `browser` lê uma página; o `web_search` encontra as páginas. Ele manda uma
+busca ao Google pela [SerpAPI](https://serpapi.com) e devolve título, link,
+trecho e data, marcados como não confiáveis. Coloque `SERPAPI_API_KEY` no
+`.env`; sem ela, a ferramenta recusa a chamada. As duas ferramentas acessam a
+web, então as duas param na aprovação a cada chamada.
+
+`[approvals] auto_approve` deixa ferramentas nomeadas rodarem sem perguntar —
+por exemplo, uma pesquisa que pediria uma aprovação por página:
+
+```toml
+[approvals]
+auto_approve = ["browser", "web_search"]   # nomes exatos; "*" é recusado
+```
+
+Só nomes exatos são aceitos, então pré-aprovar uma ferramenta nunca inclui
+outra que apareça depois. A lista é aplicada uma vez, no boot, e registrada no
+log (`approvals_auto_approve`); um nome que não existe aparece como
+`approvals_auto_approve_missing`. A lista de ferramentas da persona, os níveis
+de egress e a marcação de não confiável continuam valendo. Deixe de fora as
+ferramentas que agem por você — mandar mensagem, canais, apagar memória,
+dispositivos: a aprovação delas é o que impede uma página lida de fazer o
+agente agir.
+
 ## Ajustes principais
 
 | Área | Chave | Finalidade |
@@ -220,6 +245,7 @@ overrides = "/etc/bastion/model-prices.json"   # mesmo formato do default-model-
 | TUI | `tui.theme`, `tui.accent` | Preset RGB ou cor customizada do terminal. |
 | TUI | `tui.mascot`, `tui.animations`, `tui.game`, `tui.pet` | Exibição, progressão e pet pack opcional. |
 | MCP | `mcp.tool_call_timeout_secs` | Timeout de chamadas de ferramentas. |
+| Aprovações | `approvals.auto_approve` | Ferramentas que rodam sem perguntar (ver [Busca na web e ferramentas pré-aprovadas](#busca-na-web-e-ferramentas-pré-aprovadas)). |
 
 ## Segredos e variáveis
 
@@ -228,6 +254,7 @@ Coloque os valores abaixo em `.env`, jamais no TOML versionado.
 | Variável | Uso |
 | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Canal Telegram. |
+| `SERPAPI_API_KEY` | `web_search` (SerpAPI). Sem ela, a ferramenta recusa toda chamada. |
 | `BASTION_PUBLISH_HOST`, `BASTION_HTTP_PORT` | Interface e porta publicadas pelo Compose; o padrão é `127.0.0.1:8080`. |
 | `BASTION_WEBHOOK_ADDR` | Endereço de bind interno do webhook/pareamento mobile no container. |
 | `APP_JWT_SECRET` | Assinatura JWT do webhook e do pareamento mobile. |

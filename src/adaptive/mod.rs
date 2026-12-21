@@ -17,6 +17,7 @@ pub mod mode;
 pub mod observer;
 pub mod procedural;
 pub mod schedule;
+pub mod web_search;
 
 pub use browser::{
     BrowserBackend, BrowserCapability, BrowserOp, BrowserSession, HttpFetchBackend, PageSnapshot,
@@ -36,3 +37,4 @@ pub use schedule::{
     compute_next_fire, plan_fire, run_scheduler, FirePlan, MissedPolicy, ScheduleKind,
     ScheduleSpec, SqliteScheduleStore,
 };
+pub use web_search::WebSearchCapability;
