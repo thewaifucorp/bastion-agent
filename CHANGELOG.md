@@ -8,6 +8,15 @@ for how that differs from the library crates it depends on).
 
 ## [Unreleased]
 
+### Added
+
+- **`web_search`.** Finds the pages `browser` reads: one Google query through
+  SerpAPI, returning title, link, snippet and date, marked untrusted. Needs
+  `SERPAPI_API_KEY`; asks for approval like `browser`.
+- **`[approvals] auto_approve`.** Exact capability names that run without
+  asking, applied once at startup and logged. Wildcards are refused; empty by
+  default, so nothing changes on upgrade.
+
 ## [0.5.1] — 2026-10-20
 
 Security fixes from the review of 0.5.0. Patch: nothing to change on upgrade.

@@ -33,6 +33,11 @@ cli = "codex"
 kind = "host-cli"
 cli = "opencode"
 
+# Tools that run without asking (exact names; "*" is refused). Keep tools that
+# act for you (messages, channels, memory deletion, devices) out of it.
+# [approvals]
+# auto_approve = ["browser", "web_search"]
+
 [session]
 db_path               = ".bastion/sessions.db"
 autocompact_threshold = 0.80

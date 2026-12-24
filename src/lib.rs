@@ -2,6 +2,7 @@ pub mod adaptive;
 pub mod agent;
 pub mod agent_runtime_registry;
 pub mod api;
+pub mod approval_policy;
 pub mod auth_profile_registry;
 pub mod channel;
 pub mod codex_connector;
