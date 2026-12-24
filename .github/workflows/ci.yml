@@ -2,9 +2,17 @@ name: ci
 
 on:
   pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
+
+# A new push cancels the old run of the same ref. The org has 2,000 Actions minutes a month
+# (Free plan, $0 limit): see the ci-minutes skill in waifu-claude-kit.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   rust:
@@ -30,6 +38,8 @@ jobs:
   # `--no-default-features` skips the ALSA/OpenSSL-bound `voice` stack that a
   # Windows runner has no system libraries for.
   windows:
+    # Windows minutes count 2x: build on main, not on every PR.
+    if: github.event_name == 'push'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +57,8 @@ jobs:
   # The desktop shell (tray + WebView) is its own package, outside the
   # workspace. Visible on every run, but it does not gate the pipeline.
   desktop-shell:
+    # Windows minutes count 2x: build on main, not on every PR.
+    if: github.event_name == 'push'
     runs-on: windows-latest
     continue-on-error: true
     steps:
@@ -167,6 +179,8 @@ jobs:
   # change can be tried (e.g. the Claude Code plugin in integrations/claude-code)
   # without building it locally. Not a release: no signing, no packaging.
   linux-binary:
+    # Release build for download: only main needs one.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
