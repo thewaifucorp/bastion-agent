@@ -8,6 +8,14 @@ for how that differs from the library crates it depends on).
 
 ## [Unreleased]
 
+### Security
+
+- **No slash command runs from untrusted content.** An email, or a message in
+  a public Discord/Slack channel, could reach `/contest`, `/backend`, `/task`,
+  `/schedule`, `/model` and `/logs` with the mapped owner's authority; only
+  `/update` was blocked. All of them are now refused there. Direct messages
+  and authenticated channels are unchanged.
+
 ### Added
 
 - **`web_search`.** Finds the pages `browser` reads: one Google query through

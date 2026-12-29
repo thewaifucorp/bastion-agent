@@ -244,6 +244,18 @@ pub fn is_remote_allowed(cmd: &str) -> bool {
         .any(|spec| spec.scope == Scope::Remote && spec.name == cmd)
 }
 
+/// The reply to a slash command that came in untrusted content (an email, a
+/// public Discord/Slack channel), or `None` when the message may go on.
+///
+/// Every command acts with the owner's authority, and the owner of untrusted
+/// content is a claim (a `From:` header), not an authenticated identity. So
+/// this refuses by shape, not by name: a command added later, or an alias
+/// missing from `CATALOG`, is refused too.
+pub fn untrusted_refusal(text: &str, untrusted: bool) -> Option<&'static str> {
+    (untrusted && text.trim_start().starts_with('/'))
+        .then_some("Commands are unavailable from untrusted channel content.")
+}
+
 /// The scope of `cmd`, if it names a real command (any scope, including
 /// `TuiLocal`) — used by `tui.rs` to derive the suggestion-panel tag and to
 /// answer `ConsoleOnly` commands honestly without a network round trip.
@@ -420,6 +432,25 @@ mod tests {
                 "{name} must not be remote-allowed"
             );
         }
+    }
+
+    #[test]
+    fn untrusted_content_never_reaches_a_command() {
+        for spec in CATALOG {
+            for text in [
+                spec.name.to_string(),
+                format!("{} x", spec.name),
+                format!("\n  {}", spec.name),
+            ] {
+                assert!(untrusted_refusal(&text, true).is_some(), "{text:?}");
+                assert!(untrusted_refusal(&text, false).is_none(), "{text:?}");
+            }
+        }
+        // Answered by the kernel or by an alias, not listed in the catalog.
+        for text in ["/memories", "/goals", "/drift", "/backends", "/models"] {
+            assert!(untrusted_refusal(text, true).is_some(), "{text}");
+        }
+        assert!(untrusted_refusal("how do I use /model?", true).is_none());
     }
 
     #[test]
