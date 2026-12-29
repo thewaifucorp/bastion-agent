@@ -3535,11 +3535,14 @@ async fn daemon_loop(
                 // message, exactly matching what the console would say.
                 let is_known_command = command_token
                     .is_some_and(bastion::command_catalog::is_known);
-                let res = if req.untrusted && matches!(command_token, Some("/update")) {
+                let res = if let Some(refusal) =
+                    bastion::command_catalog::untrusted_refusal(&req.text, req.untrusted)
+                {
                     // A public channel/email can carry an attacker-controlled
-                    // literal `/update apply`. It may ask for normal chat, but
-                    // never receives the deployment-mutation command path.
-                    Ok("/update is unavailable from untrusted channel content.".to_string())
+                    // literal `/update apply`, `/contest 1` or `/backend use x`.
+                    // It may ask for normal chat, but no command path below is
+                    // reachable: every one of them acts with the owner's authority.
+                    Ok(refusal.to_string())
                 } else if let Some(cmd) = command_token.filter(|c| {
                     is_known_command && !bastion::command_catalog::is_remote_allowed(c)
                 }) {
