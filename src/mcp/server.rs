@@ -370,6 +370,7 @@ impl ServerHandler for BastionMcpServer {
                 owner: perms.owner_id,
                 privacy_tier: Some(perms.privacy_tier),
                 allowed_tools: None,
+                ..Default::default()
             };
 
             // Phase 5: the 5 Control Plane tools live in a SEPARATE registry

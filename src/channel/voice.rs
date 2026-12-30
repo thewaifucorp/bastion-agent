@@ -47,6 +47,7 @@ pub async fn handle_voice_turn(
         owner: owner.to_string(),
         privacy_tier: Some(PrivacyTier::LocalOnly),
         allowed_tools: None,
+        ..Default::default()
     };
 
     // Plan 11-07 (SEC-04): `.data` unwraps the raw capability output from the

@@ -112,6 +112,7 @@ fn ctx(owner: &str, tier: Option<PrivacyTier>) -> InvokeCtx {
         owner: owner.to_owned(),
         privacy_tier: tier,
         allowed_tools: None,
+        ..Default::default()
     }
 }
 

@@ -15,6 +15,10 @@ for how that differs from the library crates it depends on).
   `/schedule`, `/model` and `/logs` with the mapped owner's authority; only
   `/update` was blocked. All of them are now refused there. Direct messages
   and authenticated channels are unchanged.
+- **bastion-core updated to `ef7c172`.** Untrusted content can no longer
+  correct a memory in plain language, and after a turn reads outside content
+  (a web page, a search result) its tools stay limited until that answer ends;
+  the next message starts clean.
 
 ### Added
 

@@ -31,6 +31,7 @@ async fn mcp_client_unavailable_external_server_is_non_fatal() -> anyhow::Result
             label: "echo".to_string(),
             is_local: false,
             trusted: false,
+            bearer_token: None,
         },
     );
 

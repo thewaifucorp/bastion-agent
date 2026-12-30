@@ -620,6 +620,7 @@ mod tests {
             owner: "alice".to_string(),
             privacy_tier: None,
             allowed_tools: None,
+            ..Default::default()
         }
     }
 
