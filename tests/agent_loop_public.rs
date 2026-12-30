@@ -178,6 +178,7 @@ fn cloudok_ctx(owner: &str) -> bastion_runtime::capability::InvokeCtx {
         owner: owner.to_string(),
         privacy_tier: Some(PrivacyTier::CloudOk),
         allowed_tools: None,
+        ..Default::default()
     }
 }
 

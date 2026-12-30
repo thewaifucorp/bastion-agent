@@ -286,6 +286,7 @@ impl ExtensionUiHost {
             owner: self.owner.clone(),
             privacy_tier: self.privacy_tier,
             allowed_tools: None,
+            ..Default::default()
         };
         self.registry
             .invoke(capability, args, &ctx)

@@ -230,6 +230,7 @@ mod tests {
             owner: "alice".to_string(),
             privacy_tier: Some(bastion_memory::PrivacyTier::CloudOk),
             allowed_tools: None,
+            ..Default::default()
         };
         let ran = r.invoke("browser", json!({}), &ctx).await.unwrap();
         assert_eq!(ran.data, json!({ "ran": "browser" }));

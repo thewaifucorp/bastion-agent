@@ -2291,6 +2291,7 @@ mod tests {
             owner: "alice".to_string(),
             privacy_tier: None,
             allowed_tools: None,
+            ..Default::default()
         };
         let result = <crate::agent::skills::SkillCapability as bastion_runtime::capability::Capability>::invoke(
             &cap,
