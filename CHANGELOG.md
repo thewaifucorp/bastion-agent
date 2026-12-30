@@ -22,6 +22,11 @@ for how that differs from the library crates it depends on).
 
 ### Added
 
+- **`[[model_endpoints]]`.** Any vendor with an OpenAI-compatible API, such as
+  Maritaca, configured in `bastion.toml` and used as `<id>/<model>` everywhere a
+  model is chosen (`/model`, routing, fallbacks, the web app). The key stays in
+  `.env`; a paid model needs a `[pricing] overrides` entry. bastion-core updated
+  to `4530e5f`.
 - **`web_search`.** Finds the pages `browser` reads: one Google query through
   SerpAPI, returning title, link, snippet and date, marked untrusted. Needs
   `SERPAPI_API_KEY`; asks for approval like `browser`.

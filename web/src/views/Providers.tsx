@@ -22,6 +22,7 @@ import AuditStrip from "./AuditStrip";
 
 const KIND_LABEL: Record<ProviderItem["kind"], string> = {
   api_key: "API key",
+  endpoint: "Configured endpoint",
   subscription_cli: "Subscription",
   local: "Local",
 };
@@ -217,7 +218,9 @@ function ProviderCard({
         ? "in the effective model set"
         : "not in the effective model set"
       : provider.connected
-        ? `connected · ${SOURCE_LABEL[provider.source ?? ""] ?? provider.source}`
+        ? ["connected", SOURCE_LABEL[provider.source ?? ""] ?? provider.source]
+            .filter(Boolean)
+            .join(" · ")
         : "not connected";
 
   return (
@@ -266,6 +269,13 @@ function ProviderCard({
             </button>
           </form>
         )
+      )}
+
+      {provider.kind === "endpoint" && !provider.connected && (
+        <div className="pmeta">
+          set <span className="cmd">{provider.env_key}</span> where the daemon
+          runs and restart it
+        </div>
       )}
 
       {provider.kind === "subscription_cli" && !provider.connected && (

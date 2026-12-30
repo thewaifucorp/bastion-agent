@@ -256,7 +256,7 @@ export interface ProviderItem {
   /** Env key the provider's constructor reads; null for local (ollama) and
    * subscription CLI rows. */
   env_key: string | null;
-  kind: "api_key" | "subscription_cli" | "local";
+  kind: "api_key" | "endpoint" | "subscription_cli" | "local";
   connected: boolean;
   source: "env" | "secrets_dir" | "auth_profile" | null;
   models_count: number;

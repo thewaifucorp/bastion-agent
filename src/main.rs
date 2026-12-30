@@ -7,12 +7,12 @@ use std::sync::Arc;
 use tokio::sync::{Mutex, RwLock};
 use tracing_subscriber::fmt;
 
+use bastion::model_endpoints::resolve_provider;
 use bastion_cognition::goal::{GoalEngine, ScoringConfig};
 use bastion_cognition::proactive::CronService;
 use bastion_mcp::McpClient;
 use bastion_memory::sqlite::SqliteMemory;
 use bastion_personas::persona::PersonaRegistry;
-use bastion_providers::registry::resolve_provider;
 use bastion_runtime::agent::handle;
 use bastion_runtime::agent::loop_::AgentLoop;
 use bastion_runtime::provider_auth::{Clock, SystemClock};
@@ -911,6 +911,21 @@ async fn async_main() -> anyhow::Result<()> {
     let mcp_client = Arc::new(mcp_client);
     let mcp_for_product = mcp_client.clone();
 
+    // `[[model_endpoints]]`, before the first provider is built.
+    let endpoints = bastion::model_endpoints::ModelEndpoints::build(
+        &cfg.model_endpoints,
+        &bastion::secret::default_secret_resolver(),
+    )?;
+    for (id, info) in endpoints.iter() {
+        tracing::info!(
+            event = "model_endpoint_ready",
+            provider = id,
+            connected = info.connected,
+            models = info.models.len(),
+        );
+    }
+    bastion::model_endpoints::install(endpoints)?;
+
     // The reviewable TOML default can be overridden by a local `/model` choice
     // persisted in the unified config store (A4-U — previously the
     // `model-selection.json` file, migrated above). This makes an interactive
@@ -941,7 +956,7 @@ async fn async_main() -> anyhow::Result<()> {
             // Same connectivity guard as `proposals::apply_model_config`:
             // some provider constructors PANIC on a missing env key — probe
             // first so a disconnected rule degrades instead of aborting.
-            let kind = bastion_providers::registry::resolve_provider_kind(model);
+            let kind = bastion::model_endpoints::provider_kind(model);
             let connected = bastion::model_catalog::env_key_for_provider(kind)
                 .is_none_or(|env_key| std::env::var(env_key).is_ok_and(|v| !v.is_empty()));
             let resolved = if connected {
@@ -982,7 +997,7 @@ async fn async_main() -> anyhow::Result<()> {
         .model_for(bastion::routing::RouteClass::Cabinet)
     {
         Some(model) => {
-            let kind = bastion_providers::registry::resolve_provider_kind(model);
+            let kind = bastion::model_endpoints::provider_kind(model);
             let connected = bastion::model_catalog::env_key_for_provider(kind)
                 .is_none_or(|env_key| std::env::var(env_key).is_ok_and(|v| !v.is_empty()));
             let resolved = if connected {
@@ -1172,7 +1187,7 @@ async fn async_main() -> anyhow::Result<()> {
         std::sync::Arc::new(bastion_cognition::eval::failure_sink::EvalFailureSink),
         bastion::agent::default_context_providers(&memory),
         // A3 `ProviderResolver`: registry-backed fallback-ladder resolution.
-        std::sync::Arc::new(bastion_providers::registry::RegistryProviderResolver),
+        std::sync::Arc::new(bastion::model_endpoints::EndpointProviderResolver),
         // A1 `PreCompactionFlush`: MEM-09 dream flush, closing over the memory.
         Some(std::sync::Arc::new(
             bastion_cognition::agent::dream::DreamFlush::new(memory.clone()),
@@ -1189,7 +1204,7 @@ async fn async_main() -> anyhow::Result<()> {
     // whose provider cannot be built logs and leaves compaction on the loop's
     // provider, which is byte-identical to the pre-seam behavior.
     if let Some(model) = routing_table.model_for(bastion::routing::RouteClass::Compaction) {
-        let kind = bastion_providers::registry::resolve_provider_kind(model);
+        let kind = bastion::model_endpoints::provider_kind(model);
         let connected = bastion::model_catalog::env_key_for_provider(kind)
             .is_none_or(|env_key| std::env::var(env_key).is_ok_and(|v| !v.is_empty()));
         let resolved = if connected {
@@ -2931,7 +2946,7 @@ async fn daemon_loop(
             // routing rule must never abort the daemon — degrade to
             // [reflector].model / the agent provider instead.
             .filter(|model| {
-                let kind = bastion_providers::registry::resolve_provider_kind(model);
+                let kind = bastion::model_endpoints::provider_kind(model);
                 let connected = bastion::model_catalog::env_key_for_provider(kind)
                     .is_none_or(|env_key| std::env::var(env_key).is_ok_and(|v| !v.is_empty()));
                 if !connected {
@@ -2947,7 +2962,7 @@ async fn daemon_loop(
         // Defensive like the chat_turn boot read: a reflection rule whose
         // provider can't be constructed must not take the daemon down —
         // warn and fall back to the agent's own provider (pre-rule behavior).
-        let reflector_provider = match bastion_providers::registry::resolve_reflector_provider(
+        let reflector_provider = match bastion::model_endpoints::resolve_reflector_provider(
             reflector_model.as_deref(),
             &cfg.agent.default_model,
             agent.provider.clone(),

@@ -19,6 +19,7 @@ pub mod harness_bridge;
 pub mod loadout;
 pub mod mcp;
 pub mod model_catalog;
+pub mod model_endpoints;
 pub mod observability;
 pub mod presence;
 pub mod product_import;
