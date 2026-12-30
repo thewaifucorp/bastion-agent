@@ -325,7 +325,13 @@ fn merged_catalog_for(state: &LoadoutState, effective: &(String, Vec<String>)) -
         )
         .chain(std::iter::once(effective.0.as_str()))
         .chain(effective.1.iter().map(String::as_str));
-    model_catalog::merged_catalog(configured)
+    let endpoints = crate::model_endpoints::installed();
+    model_catalog::merged_catalog(
+        endpoints
+            .iter()
+            .flat_map(|(_, info)| info.models.iter().map(String::as_str))
+            .chain(configured),
+    )
 }
 
 /// A4 S2 `GET /providers`: connection status per provider, booleans only.
@@ -383,9 +389,23 @@ async fn providers_handler(
         }));
     }
 
+    for (id, info) in crate::model_endpoints::installed().iter() {
+        items.push(serde_json::json!({
+            "id": id,
+            "display_name": info.display_name,
+            "env_key": info.env_key,
+            // Not `api_key`: its key is read at boot, so the web form that
+            // stages a key for a running daemon does not apply.
+            "kind": "endpoint",
+            "connected": info.connected,
+            "source": serde_json::Value::Null,
+            "models_count": model_catalog::count_for_kind(&catalog, id),
+        }));
+    }
+
     let ollama_configured = std::iter::once(effective.0.as_str())
         .chain(effective.1.iter().map(String::as_str))
-        .any(|m| bastion_providers::registry::resolve_provider_kind(m) == "ollama");
+        .any(|m| crate::model_endpoints::provider_kind(m) == "ollama");
     items.push(serde_json::json!({
         "id": "ollama",
         "display_name": model_catalog::OLLAMA_DISPLAY_NAME,
@@ -444,11 +464,11 @@ async fn models_handler(
     let catalog = merged_catalog_for(&state, &effective);
     let providers: Vec<serde_json::Value> = model_catalog::PROVIDER_KIND_ORDER
         .iter()
+        .copied()
+        .chain(crate::model_endpoints::installed().iter().map(|(id, _)| id))
         .map(|kind| {
-            let models: Vec<&ModelEntry> = catalog
-                .iter()
-                .filter(|e| e.provider_kind == *kind)
-                .collect();
+            let models: Vec<&ModelEntry> =
+                catalog.iter().filter(|e| e.provider_kind == kind).collect();
             serde_json::json!({ "provider_kind": kind, "models": models })
         })
         .collect();

@@ -204,7 +204,7 @@ pub fn merged_catalog<'a>(configured: impl IntoIterator<Item = &'a str>) -> Vec<
         if id.is_empty() || entries.iter().any(|e| e.id == id) {
             continue;
         }
-        let kind = resolve_provider_kind(id);
+        let kind = crate::model_endpoints::provider_kind(id);
         if kind == "agent_runtime" || kind == "terminal_agent" {
             continue;
         }

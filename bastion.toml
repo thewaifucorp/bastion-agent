@@ -19,6 +19,14 @@ daily_budget_usd      = 5.0
 # overrides = "/etc/bastion/model-prices.json"
 # attribute_namespace = "bastion"
 
+# Another vendor with an OpenAI-compatible API, used as "<id>/<model>"
+# (docs/en/configuration.md). The key itself goes in .env.
+# [[model_endpoints]]
+# id = "maritaca"
+# base_url = "https://chat.maritaca.ai/api"
+# api_key_env = "MARITACA_API_KEY"
+# models = [{ name = "sabia-4", context_limit = 128000, capabilities = ["tools", "usage"] }]
+
 # Subscription runtimes are selected by the installer through environment
 # overrides. Their actual OAuth credentials stay in Docker volumes, never here.
 [auth.claude-subscription]

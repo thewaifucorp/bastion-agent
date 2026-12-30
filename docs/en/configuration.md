@@ -112,6 +112,45 @@ Tokens are refreshed before they expire and never logged. For the egress
 policy both are cloud destinations, like the Anthropic API. `/connect bedrock`
 and `/connect vertex` print the same steps.
 
+### Any vendor with an OpenAI-compatible API
+
+Add a vendor in `bastion.toml` and use its models as `<id>/<model>`, for
+example `/model maritaca/sabia-4`:
+
+```toml
+[[model_endpoints]]
+id = "maritaca"
+name = "Maritaca"
+base_url = "https://chat.maritaca.ai/api"
+api_key_env = "MARITACA_API_KEY"   # the NAME of the variable, never the key
+models = [
+  { name = "sabia-4", context_limit = 128000, capabilities = ["tools", "usage"] },
+  { name = "sabiazinho-4", context_limit = 128000, capabilities = ["tools", "usage"] },
+]
+```
+
+- The key goes in `.env` or `BASTION_SECRETS_DIR`. Without it the vendor shows
+  as not connected and its models are refused; the daemon still starts on
+  another provider. Changes take effect on restart.
+- Only listed models work. A name under a configured id never falls back to
+  another vendor.
+- `capabilities` accepts `tools`, `structured_output` and `usage`. List only
+  what the vendor documents: a call that needs something else is refused before
+  it is sent. Streaming is not supported here.
+- `base_url` is `https` (`http` only on this machine). For the egress policy the
+  vendor is a cloud destination, so local-only content never reaches it.
+
+A paid model also needs a price (see [Model prices](#model-prices-and-budgets)).
+Prices are USD per token: divide the price per million by 1,000,000 and, for a
+price in reais, by the dollar rate you want to use. For Sabiá 4 (R$ 5.00 in,
+R$ 1.25 cached, R$ 20.00 out per million) at an example rate of R$ 5.00:
+
+```json
+[{"modelName": "sabia-4", "matchPattern": "(?i)^sabia-4(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+  "pricingTiers": [{"name": "Standard", "isDefault": true, "priority": 0, "conditions": [],
+    "prices": {"input": 0.000001, "input_cached_tokens": 0.00000025, "output": 0.000004}}]}]
+```
+
 ### Claude Code subscription
 
 A Claude Pro/Max subscription serves the conversation through Claude Code
@@ -271,6 +310,7 @@ approval is what stops a page you read from making the agent act.
 | Agent | `agent.default_model` | Provider model name used by the runtime. |
 | Agent | `agent.daily_budget_usd` | Daily USD budget; metered model calls are priced from the model table and refused once it is spent. |
 | Pricing | `pricing.overrides`, `pricing.attribute_namespace` | Model-price override file and cost span attribute namespace (see above). |
+| Models | `model_endpoints` | Vendors with an OpenAI-compatible API (see [above](#any-vendor-with-an-openai-compatible-api)). |
 | Session | `session.db_path` | SQLite session database location. |
 | Session | `session.autocompact_threshold` | Session compaction threshold. |
 | Logging | `logging.log_path` | JSON log file location. |

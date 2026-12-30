@@ -505,7 +505,7 @@ async fn apply_routing_config(
         .map(|m| m.trim().to_string());
     let mut new_chat_provider = match chat_model.as_deref() {
         Some(model) => {
-            let kind = bastion_providers::registry::resolve_provider_kind(model);
+            let kind = crate::model_endpoints::provider_kind(model);
             if let Some(env_key) = crate::model_catalog::env_key_for_provider(kind) {
                 let present = std::env::var(env_key).is_ok_and(|v| !v.is_empty());
                 if !present {
@@ -516,7 +516,7 @@ async fn apply_routing_config(
                     );
                 }
             }
-            Some(bastion_providers::registry::resolve_provider(model)?)
+            Some(crate::model_endpoints::resolve_provider(model)?)
         }
         None => None,
     };
@@ -664,7 +664,7 @@ async fn apply_model_config(
         // process's environment, because provider construction lives in
         // `bastion-providers` and reads `std::env` directly — there is no
         // per-call injection point to hand a resolved secret to.
-        let kind = bastion_providers::registry::resolve_provider_kind(model);
+        let kind = crate::model_endpoints::provider_kind(model);
         if let Some(env_key) = crate::model_catalog::env_key_for_provider(kind) {
             resolve_provider_secret(env_key, res.secrets_dir.as_deref()).map_err(|_| {
                 anyhow::anyhow!(
@@ -676,7 +676,7 @@ async fn apply_model_config(
         }
         // Same order as `/model` (`switch_model`): resolve (validates the
         // id), persist, then swap the live provider between turns.
-        let new_provider = bastion_providers::registry::resolve_provider(model)?;
+        let new_provider = crate::model_endpoints::resolve_provider(model)?;
         store
             .apply(KEY_MODEL_SELECTED, &model_value_json(model), "web", actor)
             .await?;

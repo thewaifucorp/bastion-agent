@@ -74,6 +74,46 @@ para o log. Para a política de egress, os dois são destinos em nuvem, como a
 API da Anthropic. `/connect bedrock` e `/connect vertex` mostram os mesmos
 passos.
 
+### Qualquer fornecedor com API compatível com a da OpenAI
+
+Adicione o fornecedor no `bastion.toml` e use os modelos dele como
+`<id>/<modelo>`, por exemplo `/model maritaca/sabia-4`:
+
+```toml
+[[model_endpoints]]
+id = "maritaca"
+name = "Maritaca"
+base_url = "https://chat.maritaca.ai/api"
+api_key_env = "MARITACA_API_KEY"   # o NOME da variável, nunca a chave
+models = [
+  { name = "sabia-4", context_limit = 128000, capabilities = ["tools", "usage"] },
+  { name = "sabiazinho-4", context_limit = 128000, capabilities = ["tools", "usage"] },
+]
+```
+
+- A chave fica no `.env` ou em `BASTION_SECRETS_DIR`. Sem ela, o fornecedor
+  aparece como não conectado e os modelos dele são recusados; o daemon continua
+  subindo com outro provider. Mudanças valem depois de reiniciar.
+- Só os modelos listados funcionam. Um nome sob um id configurado nunca vai
+  parar em outro fornecedor.
+- `capabilities` aceita `tools`, `structured_output` e `usage`. Liste só o que o
+  fornecedor documenta: uma chamada que precise de outra coisa é recusada antes
+  de sair. Não há streaming aqui.
+- `base_url` é `https` (`http` só nesta máquina). Para a política de egress, o
+  fornecedor é um destino em nuvem: conteúdo só-local nunca chega a ele.
+
+Modelo pago também precisa de preço, no arquivo de `[pricing] overrides`
+(mais abaixo). O preço é em USD por token: divida o preço por milhão por
+1.000.000 e, se for em reais, pela cotação do dólar que quiser usar. Para o
+Sabiá 4 (R$ 5,00 de entrada, R$ 1,25 em cache e R$ 20,00 de saída por milhão)
+com uma cotação de exemplo de R$ 5,00:
+
+```json
+[{"modelName": "sabia-4", "matchPattern": "(?i)^sabia-4(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+  "pricingTiers": [{"name": "Standard", "isDefault": true, "priority": 0, "conditions": [],
+    "prices": {"input": 0.000001, "input_cached_tokens": 0.00000025, "output": 0.000004}}]}]
+```
+
 ### Assinatura do Claude Code
 
 Uma assinatura Claude Pro/Max atende a conversa pelo próprio Claude Code — o

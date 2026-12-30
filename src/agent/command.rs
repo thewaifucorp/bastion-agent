@@ -1,6 +1,6 @@
+use crate::model_endpoints::resolve_provider;
 use bastion_memory::SharedMemory;
 use bastion_personas::persona::PersonaRegistry;
-use bastion_providers::registry::resolve_provider;
 use bastion_providers::SharedProvider;
 
 use crate::config::{AuthConfig, AuthProfileEntry};

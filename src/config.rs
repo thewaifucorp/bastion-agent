@@ -138,6 +138,10 @@ pub struct BastionConfig {
     /// See [`ApprovalsConfig`].
     #[serde(default)]
     pub approvals: ApprovalsConfig,
+    /// Optional `[[model_endpoints]]`: vendors that speak the OpenAI
+    /// protocol, used as `<id>/<model>`. See `crate::model_endpoints`.
+    #[serde(default)]
+    pub model_endpoints: Vec<crate::model_endpoints::ModelEndpointConfig>,
 }
 
 /// `[approvals]`. Capabilities that declare `needs_approval()` normally stop
